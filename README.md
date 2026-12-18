@@ -34,4 +34,4 @@ O servidor público de tiles do OpenStreetMap tem capacidade limitada e polític
 - `src/persistence`: armazenamento local
 
 ## Estado
-Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade agora mostra a cartografia real de Rio Grande e permite arrastar, aproximar e afastar. Ainda não existem bairros jogáveis, territórios, edifícios interativos ou simulação econômica completa.
+Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade agora mostra a cartografia real de Rio Grande e permite arrastar, aproximar e afastar. O mapa usa importações nomeadas do MapLibre GL JS. Ainda não existem bairros jogáveis, territórios, edifícios interativos ou simulação econômica completa.
