@@ -20,6 +20,13 @@ type GamePlace = {
   description: string;
 };
 
+type MapSelection = {
+  name: string;
+  category: string;
+  description: string;
+  kind: 'Setor fictício' | 'Ponto de interesse';
+};
+
 const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
   type: 'FeatureCollection',
   features: [
@@ -44,6 +51,7 @@ export default function CityViewport() {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [selection, setSelection] = useState<MapSelection | null>(null);
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -131,6 +139,7 @@ export default function CityViewport() {
       map.on('click', 'game-places-dot', event => {
         const properties = event.features?.[0]?.properties as GamePlace | undefined;
         if (!properties) return;
+        setSelection({ name: properties.name, category: properties.category, description: properties.description, kind: 'Ponto de interesse' });
         new Popup({ closeButton: true, closeOnClick: true, offset: 12 })
           .setLngLat(event.lngLat)
           .setHTML('<div class="game-zone-popup"><strong>' + properties.name + '</strong><p>' + properties.description + '</p><span>' + properties.category + ' · local fictício</span></div>')
@@ -140,6 +149,7 @@ export default function CityViewport() {
       map.on('click', 'game-zones-fill', event => {
         const properties = event.features?.[0]?.properties as GameZone | undefined;
         if (!properties) return;
+        setSelection({ name: properties.name, category: properties.status, description: properties.description, kind: 'Setor fictício' });
         new Popup({ closeButton: true, closeOnClick: true, offset: 10 })
           .setLngLat(event.lngLat)
           .setHTML('<div class="game-zone-popup"><strong>' + properties.name + '</strong><p>' + properties.description + '</p><span>' + properties.status + ' · setor fictício</span></div>')
@@ -174,13 +184,24 @@ export default function CityViewport() {
         </div>
       )}
       <div className="map-coordinate-chip">SETORES E LOCAIS · FICTÍCIOS</div>
+      {selection && (
+        <section style={{ position: 'absolute', left: 12, top: 48, zIndex: 3, width: 'min(270px, calc(100% - 24px))', padding: '11px 13px', background: '#111820ed', border: '1px solid #8b7555', boxShadow: '0 5px 18px #0008', pointerEvents: 'auto' }} aria-live="polite">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <span style={{ color: '#d8ad70', fontSize: 8, letterSpacing: 1.1, textTransform: 'uppercase' }}>{selection.kind}</span>
+            <button onClick={() => setSelection(null)} aria-label="Fechar detalhes" style={{ color: '#cbd0d8', background: 'transparent', border: 0, fontSize: 17, lineHeight: 1, padding: 0 }}>×</button>
+          </div>
+          <strong style={{ display: 'block', color: '#f0e4ce', font: '700 17px Barlow Condensed', marginTop: 5 }}>{selection.name}</strong>
+          <p style={{ color: '#b9c0ca', fontSize: 10, lineHeight: 1.5, margin: '5px 0 7px' }}>{selection.description}</p>
+          <span style={{ color: '#d8ad70', fontSize: 8, letterSpacing: .7, textTransform: 'uppercase' }}>{selection.category}</span>
+        </section>
+      )}
       <div className="map-legend" aria-label="Legenda dos setores">
         <span><i className="legend-west" /> Sul-Oeste</span>
         <span><i className="legend-east" /> Sul-Leste</span>
         <span><i className="legend-north" /> Norte-Oeste</span>
         <span><i className="legend-south" /> Norte-Leste</span>
       </div>
-      <div className="map-place-hint"><i /> Pontos de interesse fictícios</div>
+      <div className="map-place-hint"><i /> Toque nos setores ou pontos para selecionar</div>
     </div>
   );
 }
