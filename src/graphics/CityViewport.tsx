@@ -20,7 +20,7 @@ const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
       type: 'Feature',
       properties: {
         id: 'sector-west',
-        name: 'Setor Oeste',
+        name: 'Setor Sul-Oeste',
         description: 'Área demonstrativa para futuras construções, serviços e atividades civis do jogo.',
         color: '#c99b60',
         status: 'Em desenvolvimento',
@@ -38,7 +38,7 @@ const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
       type: 'Feature',
       properties: {
         id: 'sector-east',
-        name: 'Setor Leste',
+        name: 'Setor Sul-Leste',
         description: 'Área demonstrativa reservada para expansão urbana e serviços fictícios.',
         color: '#78a99a',
         status: 'Em desenvolvimento',
@@ -56,7 +56,7 @@ const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
       type: 'Feature',
       properties: {
         id: 'sector-north',
-        name: 'Setor Norte',
+        name: 'Setor Norte-Oeste',
         description: 'Área demonstrativa para bairros, equipamentos públicos e pontos de interesse fictícios.',
         color: '#8e9ac4',
         status: 'Em desenvolvimento',
@@ -74,7 +74,7 @@ const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
       type: 'Feature',
       properties: {
         id: 'sector-south',
-        name: 'Setor Sul',
+        name: 'Setor Norte-Leste',
         description: 'Área demonstrativa para moradias, lazer e infraestrutura urbana fictícia.',
         color: '#b18db8',
         status: 'Em desenvolvimento',
