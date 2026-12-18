@@ -225,10 +225,10 @@ export default function CityViewport() {
       )}
       <div className="map-coordinate-chip">SETORES DE JOGO · FICTÍCIOS</div>
       <div className="map-legend" aria-label="Legenda dos setores">
-        <span><i className="legend-west" /> Oeste</span>
-        <span><i className="legend-east" /> Leste</span>
-        <span><i className="legend-north" /> Norte</span>
-        <span><i className="legend-south" /> Sul</span>
+        <span><i className="legend-west" /> Sul-Oeste</span>
+        <span><i className="legend-east" /> Sul-Leste</span>
+        <span><i className="legend-north" /> Norte-Oeste</span>
+        <span><i className="legend-south" /> Norte-Leste</span>
       </div>
     </div>
   );
