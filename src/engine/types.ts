@@ -1,0 +1,35 @@
+export type CampaignEvent = {
+  id: string;
+  day: number;
+  title: string;
+  description: string;
+  category: 'system' | 'city' | 'organization';
+};
+
+export type Organization = {
+  id: string;
+  name: string;
+  acronym: string;
+  description: string;
+  primaryColor: string;
+  secondaryColor: string;
+  isPlayer: boolean;
+};
+
+export type CampaignState = {
+  id: string;
+  name: string;
+  city: 'Rio Grande';
+  state: 'RS';
+  day: number;
+  cash: number;
+  reputation: number;
+  organizations: Organization[];
+  events: CampaignEvent[];
+  updatedAt: number;
+};
+
+export type CampaignSnapshot = Pick<
+  CampaignState,
+  'id' | 'name' | 'city' | 'state' | 'day' | 'cash' | 'reputation'
+>;
