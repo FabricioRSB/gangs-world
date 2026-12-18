@@ -15,6 +15,7 @@ export type NeighborhoodMetrics = {
   name: string;
   population: number;
   housingCapacity: number;
+  vacantHousing: number;
   residentialBuildings: number;
   commercialBuildings: number;
   totalBuildings: number;
@@ -27,18 +28,50 @@ export function getBuildingHousingCapacity(building: CityBuilding): number {
   return 0;
 }
 
-export function deriveNeighborhoodMetrics(buildings: CityBuilding[]): NeighborhoodMetrics[] {
+export function createInitialPopulation(buildings: CityBuilding[]): Record<string, number> {
+  return Object.fromEntries(URBAN_NEIGHBORHOODS.map(name => {
+    const capacity = buildings
+      .filter(building => building.neighborhood === name)
+      .reduce((total, building) => total + getBuildingHousingCapacity(building), 0);
+    return [name, Math.floor(capacity * 0.75)];
+  }));
+}
+
+/** Adds up to two residents per neighborhood per day, never exceeding housing capacity. */
+export function simulateDailyPopulation(
+  buildings: CityBuilding[],
+  currentPopulation: Record<string, number>,
+): { population: Record<string, number>; totalGrowth: number } {
+  let totalGrowth = 0;
+  const population = Object.fromEntries(URBAN_NEIGHBORHOODS.map(name => {
+    const capacity = buildings
+      .filter(building => building.neighborhood === name)
+      .reduce((total, building) => total + getBuildingHousingCapacity(building), 0);
+    const current = Math.max(0, Math.min(capacity, Math.floor(currentPopulation[name] ?? 0)));
+    const vacancy = capacity - current;
+    const growth = vacancy > 0 ? Math.min(2, vacancy, Math.max(1, Math.floor(vacancy * 0.04))) : 0;
+    totalGrowth += growth;
+    return [name, current + growth];
+  }));
+  return { population, totalGrowth };
+}
+
+export function deriveNeighborhoodMetrics(
+  buildings: CityBuilding[],
+  populationByNeighborhood: Record<string, number> = createInitialPopulation(buildings),
+): NeighborhoodMetrics[] {
   return URBAN_NEIGHBORHOODS.map(name => {
     const localBuildings = buildings.filter(building => building.neighborhood === name);
     const residential = localBuildings.filter(building => building.type === 'house' || building.type === 'apartment');
     const commercial = localBuildings.filter(building => building.type === 'shop');
     const housingCapacity = residential.reduce((total, building) => total + getBuildingHousingCapacity(building), 0);
-    const population = Math.floor(housingCapacity * 0.75);
+    const population = Math.min(housingCapacity, Math.max(0, populationByNeighborhood[name] ?? 0));
     const development = Math.min(100, Math.round(population * 1.2 + residential.length * 5 + commercial.length * 8 + localBuildings.reduce((total, building) => total + Math.max(0, building.level - 1) * 3, 0)));
     return {
       name,
       population,
       housingCapacity,
+      vacantHousing: housingCapacity - population,
       residentialBuildings: residential.length,
       commercialBuildings: commercial.length,
       totalBuildings: localBuildings.length,
