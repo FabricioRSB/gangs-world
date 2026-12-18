@@ -3,6 +3,7 @@ import type { CampaignState, CityBuilding } from '../engine/types';
 import { processDailyTurn } from '../engine/turns';
 import { loadCampaign, saveCampaign } from '../persistence/database';
 import { BUILDING_CATALOG, DEMOLITION_REFUND_RATE, MAX_BUILDING_LEVEL } from '../engine/buildings';
+import { createInitialPopulation } from '../engine/urban';
 
 const CAMPAIGN_ID = 'local-campaign-01';
 
@@ -26,6 +27,10 @@ function createInitialCampaign(): CampaignState {
       { id: 'apartment-aguas', name: 'Edifício das Águas', type: 'apartment', label: 'Residencial', neighborhood: 'Jardins das Águas', lotId: 'aguas-a', coordinates: [-52.0966,-32.0342], description: 'Edifício residencial demonstrativo.', level: 1 },
       { id: 'shop-porto', name: 'Mercado Novo Porto', type: 'shop', label: 'Comércio', neighborhood: 'Novo Porto', lotId: 'porto-b', coordinates: [-52.0926,-32.0303], description: 'Comércio fictício de pequeno porte.', level: 1 },
     ],
+    populationByNeighborhood: {
+      'Estuário': 3, 'Vila das Docas': 0, 'Jardim dos Marinheiros': 12, 'Alto do Farol': 0,
+      'Parque Horizonte': 3, 'Vila da Estação': 0, 'Jardins das Águas': 12, 'Novo Porto': 0,
+    },
     events: [{
       id: 'welcome-01',
       day: 1,
@@ -54,9 +59,10 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
   hydrate: async () => {
     const stored = await loadCampaign(CAMPAIGN_ID);
     if (stored) {
-      const migrated = { ...stored, buildings: (stored.buildings ?? createInitialCampaign().buildings).map(building => ({ ...building, level: building.level ?? 1 })) };
+      const migratedBuildings = (stored.buildings ?? createInitialCampaign().buildings).map(building => ({ ...building, level: building.level ?? 1 }));
+      const migrated = { ...stored, buildings: migratedBuildings, populationByNeighborhood: stored.populationByNeighborhood ?? createInitialPopulation(migratedBuildings) };
       set({ campaign: migrated, hydrated: true });
-      if (!stored.buildings || stored.buildings.some(building => !building.level)) await saveCampaign(migrated);
+      if (!stored.buildings || stored.buildings.some(building => !building.level) || !stored.populationByNeighborhood) await saveCampaign(migrated);
     }
     else {
       const initial = get().campaign;
