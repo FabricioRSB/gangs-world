@@ -1,79 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
-import { Application, Container, Graphics } from 'pixi.js';
+import maplibregl, { type Map as MapLibreMap } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+const RIO_GRANDE_CENTER: [number, number] = [-52.09861, -32.035];
 
 export default function CityViewport() {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
-    let app: Application | undefined;
-    let disposed = false;
+    if (!hostRef.current) return;
 
-    async function initialize() {
-      if (!hostRef.current) return;
-      app = new Application();
-      await app.init({
-        background: '#17242a',
-        antialias: true,
-        resolution: Math.min(window.devicePixelRatio || 1, 2),
-        autoDensity: true,
-        resizeTo: hostRef.current,
-      });
-      if (disposed || !hostRef.current) {
-        app.destroy(true);
-        return;
-      }
-      hostRef.current.appendChild(app.canvas);
+    const map = new maplibregl.Map({
+      container: hostRef.current,
+      style: {
+        version: 8,
+        sources: {
+          openstreetmap: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: '© OpenStreetMap contributors',
+          },
+        },
+        layers: [
+          {
+            id: 'openstreetmap-raster',
+            type: 'raster',
+            source: 'openstreetmap',
+            paint: { 'raster-saturation': -0.35, 'raster-contrast': 0.08 },
+          },
+        ],
+      },
+      center: RIO_GRANDE_CENTER,
+      zoom: 13,
+      minZoom: 9,
+      maxZoom: 19,
+      pitch: 35,
+      bearing: -12,
+      maxPitch: 60,
+      renderWorldCopies: false,
+      attributionControl: { compact: false },
+      cooperativeGestures: true,
+    });
 
-      const world = new Container();
-      app.stage.addChild(world);
+    mapRef.current = map;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
 
-      const ground = new Graphics().rect(-900, -600, 1800, 1200).fill('#23352f');
-      world.addChild(ground);
+    map.once('load', () => {
+      setStatus('ready');
+      new maplibregl.Marker({ color: '#d4a968' })
+        .setLngLat(RIO_GRANDE_CENTER)
+        .setPopup(
+          new maplibregl.Popup({ offset: 26 }).setText(
+            'Rio Grande, RS — centro urbano de referência da campanha.',
+          ),
+        )
+        .addTo(map);
+    });
 
-      const water = new Graphics()
-        .poly([520, -600, 900, -600, 900, 600, 360, 600, 430, 180])
-        .fill('#183e50');
-      world.addChild(water);
+    map.on('error', () => {
+      setStatus(current => current === 'ready' ? current : 'error');
+    });
 
-      const roads = new Graphics();
-      for (let y = -420; y <= 420; y += 120) {
-        roads.moveTo(-850, y).lineTo(480, y - 35);
-      }
-      for (let x = -720; x <= 360; x += 150) {
-        roads.moveTo(x, -550).lineTo(x + 90, 550);
-      }
-      roads.stroke({ color: '#89918a', width: 13, alpha: 0.8 });
-      world.addChild(roads);
-
-      const blocks = new Graphics();
-      for (let row = 0; row < 6; row++) {
-        for (let column = 0; column < 7; column++) {
-          const x = -650 + column * 150 + (row % 2) * 12;
-          const y = -360 + row * 125;
-          if (x > 300 && y > 80) continue;
-          blocks.roundRect(x, y, 76, 48, 3).fill(row % 2 ? '#a58e70' : '#8f9b83');
-          blocks.rect(x + 8, y + 7, 60, 34).fill('#c2b397');
-        }
-      }
-      world.addChild(blocks);
-      world.scale.set(0.72);
-      world.position.set(app.screen.width / 2, app.screen.height / 2);
-      setReady(true);
-    }
-
-    initialize().catch(() => setReady(false));
     return () => {
-      disposed = true;
-      setReady(false);
-      if (app) app.destroy(true, { children: true });
+      mapRef.current = null;
+      map.remove();
     };
   }, []);
 
   return (
-    <div className="city-viewport" ref={hostRef}>
-      {!ready && <div className="viewport-loading">Preparando cenário urbano…</div>}
-      <div className="viewport-caption">RIO GRANDE · CENÁRIO DEMONSTRATIVO 2.5D</div>
+    <div className="city-map-frame">
+      <div className="city-viewport" ref={hostRef} aria-label="Mapa interativo de Rio Grande, Rio Grande do Sul" />
+      {status !== 'ready' && (
+        <div className={status === 'error' ? 'map-status map-status-error' : 'map-status'}>
+          {status === 'error' ? 'Não foi possível carregar o mapa. Verifique sua conexão e tente novamente.' : 'Carregando mapa de Rio Grande…'}
+        </div>
+      )}
+      <div className="map-coordinate-chip">32°02′06″ S · 52°05′55″ O</div>
     </div>
   );
 }
