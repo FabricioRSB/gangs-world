@@ -4,6 +4,7 @@ import type { Feature, FeatureCollection, Point, Polygon } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { CityBuilding } from '../engine/types';
 import { useCampaignStore } from '../stores/campaign';
+import { BUILDING_CATALOG } from '../engine/buildings';
 
 const CENTER: [number, number] = [-52.09861, -32.035];
 
@@ -87,6 +88,9 @@ export default function CityViewport() {
   const [selection, setSelection] = useState<Selection|null>(null);
   const buildings = useCampaignStore(state => state.campaign.buildings);
   const buildOnLot = useCampaignStore(state => state.buildOnLot);
+  const cash = useCampaignStore(state => state.campaign.cash);
+  const [previewType, setPreviewType] = useState<CityBuilding['type'] | null>(null);
+  const [buildMessage, setBuildMessage] = useState('');
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
 
@@ -122,7 +126,10 @@ export default function CityViewport() {
       map.on('click', 'lot-fill', event => {
         const p = event.features?.[0]?.properties as Lot|undefined;
         if (!p) return;
-        setSelection({ kind: 'Terreno demonstrativo', name: p.name, category: p.neighborhood + ' · ' + p.profile + ' · ' + p.status, description: p.description + ' Setor: ' + p.sector + '.', lotId: p.id, neighborhood: p.neighborhood, coordinates: [event.lngLat.lng, event.lngLat.lat] });
+        const existing = buildings.find(building => building.lotId === p.id);
+        setPreviewType(null);
+        setBuildMessage('');
+        setSelection({ kind: existing ? 'Terreno ocupado' : 'Terreno disponível', name: p.name, category: p.neighborhood + ' · ' + p.profile + (existing ? ' · Ocupado por ' + existing.name : ' · Livre'), description: existing ? 'Este terreno já possui ' + existing.name + '.' : 'Terreno fictício disponível para construção. Setor: ' + p.sector + '.', lotId: existing ? undefined : p.id, neighborhood: p.neighborhood, coordinates: [event.lngLat.lng, event.lngLat.lat] });
       });
       map.on('click', 'neighborhood-fill', event => {
         const p = event.features?.[0]?.properties as Neighborhood|undefined;
@@ -176,10 +183,11 @@ export default function CityViewport() {
     });
   }, [buildings, status]);
 
-  const handleBuild = async (type: CityBuilding['type']) => {
-    if (!selection?.lotId || !selection.neighborhood || !selection.coordinates) return;
-    const success = await buildOnLot(selection.lotId, selection.neighborhood, type, selection.coordinates);
-    if (success) setSelection(null);
+  const handleBuild = async () => {
+    if (!previewType || !selection?.lotId || !selection.neighborhood || !selection.coordinates) return;
+    const result = await buildOnLot(selection.lotId, selection.neighborhood, previewType, selection.coordinates);
+    if (result.ok) { setSelection(null); setPreviewType(null); setBuildMessage('Construção concluída.'); }
+    else setBuildMessage(result.reason ?? 'Não foi possível construir neste terreno.');
   };
 
   return <div className="city-map-frame">
@@ -189,7 +197,9 @@ export default function CityViewport() {
     {selection && <section className="map-selection-card" aria-live="polite">
       <div className="map-selection-top"><span>{selection.kind}</span><button onClick={() => setSelection(null)} aria-label="Fechar detalhes">×</button></div>
       <strong>{selection.name}</strong><p>{selection.description}</p><span className="map-selection-category">{selection.category}</span>
-      {selection.lotId && <div className="build-actions"><strong>Construir neste terreno</strong><button onClick={() => void handleBuild('house')}>Casa</button><button onClick={() => void handleBuild('apartment')}>Prédio</button><button onClick={() => void handleBuild('shop')}>Comércio</button></div>}
+      {selection.lotId && <div className="build-actions"><strong>Escolha uma construção</strong>{(['house','apartment','shop'] as const).map(type => <button key={type} onClick={() => { setPreviewType(type); setBuildMessage(''); }}>{BUILDING_CATALOG[type].label}<small>{BUILDING_CATALOG[type].cost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</small></button>)}</div>}
+      {previewType && selection.lotId && <div className="build-preview"><strong>Prévia: {BUILDING_CATALOG[previewType].label}</strong><p>{BUILDING_CATALOG[previewType].description}</p><span>Custo: {BUILDING_CATALOG[previewType].cost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} · Caixa: {cash.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</span><button disabled={cash < BUILDING_CATALOG[previewType].cost} onClick={() => void handleBuild()}>Confirmar construção</button><button className="build-cancel" onClick={() => setPreviewType(null)}>Cancelar</button>{cash < BUILDING_CATALOG[previewType].cost && <small>Dinheiro insuficiente.</small>}</div>}
+      {buildMessage && <p className="build-message">{buildMessage}</p>}
     </section>}
     <div className="map-legend" aria-label="Legenda dos setores"><span><i className="legend-west"/> Sul-Oeste</span><span><i className="legend-east"/> Sul-Leste</span><span><i className="legend-north"/> Norte-Oeste</span><span><i className="legend-south"/> Norte-Leste</span></div>
     <div className="map-place-hint"><i/> Toque em bairros, terrenos e edifícios para selecionar</div>
