@@ -16,6 +16,17 @@ export type Organization = {
   isPlayer: boolean;
 };
 
+export type CityBuilding = {
+  id: string;
+  name: string;
+  type: 'house' | 'apartment' | 'shop';
+  label: string;
+  neighborhood: string;
+  lotId: string;
+  coordinates: [number, number];
+  description: string;
+};
+
 export type CampaignState = {
   id: string;
   name: string;
@@ -25,6 +36,7 @@ export type CampaignState = {
   cash: number;
   reputation: number;
   organizations: Organization[];
+  buildings: CityBuilding[];
   events: CampaignEvent[];
   updatedAt: number;
 };
