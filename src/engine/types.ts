@@ -38,6 +38,7 @@ export type CampaignState = {
   reputation: number;
   organizations: Organization[];
   buildings: CityBuilding[];
+  populationByNeighborhood: Record<string, number>;
   events: CampaignEvent[];
   updatedAt: number;
 };
