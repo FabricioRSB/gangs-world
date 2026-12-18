@@ -11,7 +11,6 @@ type Zone = { id: string; name: string; description: string; color: string; stat
 type Place = { id: string; name: string; category: string; description: string };
 type Neighborhood = { id: string; name: string; sector: string; profile: string; description: string; color: string };
 type Lot = { id: string; name: string; neighborhood: string; sector: string; profile: string; status: string; description: string };
-type Building = { id: string; name: string; type: 'house' | 'apartment' | 'shop' | 'community'; label: string; neighborhood: string; lotId: string; coordinates: [number, number]; description: string };
 type Selection = { kind: string; name: string; category: string; description: string; lotId?: string; neighborhood?: string; coordinates?: [number, number] };
 
 const ZONES: FeatureCollection<Polygon, Zone> = {
@@ -47,7 +46,7 @@ const NEIGHBORHOODS: FeatureCollection<Polygon, Neighborhood> = {
 };
 
 
-const OCCUPIED_LOTS = new Set(BUILDINGS.map(building => building.lotId));
+const OCCUPIED_LOTS = new Set(['estuario-a','docas-b','marinheiros-a','farol-b','horizonte-a','estacao-b','aguas-a','porto-b']);
 
 const LOTS: FeatureCollection<Polygon, Lot> = {
   type: 'FeatureCollection',
