@@ -5,7 +5,8 @@ Jogo web de gerenciamento e estratégia ambientado no Brasil.
 ## Visão do projeto
 - Mapa jogável restrito ao território brasileiro.
 - Primeira cidade: Rio Grande, Rio Grande do Sul.
-- Mapa urbano estilizado baseado em geografia real, com representação lúdica.
+- Base cartográfica geográfica real com OpenStreetMap e MapLibre GL JS.
+- Camadas de gameplay (distritos, edifícios, marcadores e elementos 2.5D) serão fictícias e separadas da cartografia de referência.
 - Organizações, personagens, relações, eventos e disputas do gameplay são fictícios e simulados.
 - Referências históricas reais ficam em uma área enciclopédica separada, com fontes e contexto.
 
@@ -14,16 +15,23 @@ O jogo não fornece instruções operacionais sobre atividades criminosas, rotas
 
 ## Stack
 - React 18 + TypeScript + Vite
-- PixiJS 8 para renderização 2D/2.5D
+- MapLibre GL JS para navegação geográfica, zoom e mapa base
+- OpenStreetMap como fonte cartográfica inicial
+- PixiJS 8 reservado para camadas visuais 2D/2.5D do jogo
 - Zustand para estado da campanha
 - IndexedDB (idb) para persistência local
-- Interface responsiva para desktop e iPhone
+- Interface responsiva e controles por toque para iPhone
 
-## Arquitetura inicial
+## Mapa e atribuição
+A tela Cidade abre Rio Grande, RS, usando como centro inicial as coordenadas aproximadas da sede municipal (-32.035, -52.09861), conforme referência cartográfica do IBGE. O mapa usa os tiles padrão do OpenStreetMap e exibe a atribuição exigida: © OpenStreetMap contributors.
+
+O servidor público de tiles do OpenStreetMap tem capacidade limitada e política própria de uso. A integração atual serve como protótipo de navegação interativa, solicitando apenas os tiles visíveis. Antes de uma publicação com tráfego maior, será necessário escolher um provedor de tiles adequado ou hospedar a própria infraestrutura. Não há download offline nem pré-carregamento de áreas.
+
+## Arquitetura
 - `src/engine`: tipos de domínio e processamento de turnos
-- `src/graphics`: renderização PixiJS
+- `src/graphics`: renderização do mapa e futuras camadas visuais
 - `src/stores`: estado da campanha
 - `src/persistence`: armazenamento local
 
 ## Estado
-Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. O mapa PixiJS atual é apenas um cenário demonstrativo, não uma representação geográfica real de Rio Grande.
+Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade agora mostra a cartografia real de Rio Grande e permite arrastar, aproximar e afastar. Ainda não existem bairros jogáveis, territórios, edifícios interativos ou simulação econômica completa.
