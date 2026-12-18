@@ -21,3 +21,15 @@
 .map-report-link:hover{text-decoration:underline}
 .map-disclaimer{font-size:9px;color:#9ba3ae;line-height:1.65;margin:12px 0 0}
 @media(max-width:650px){.city-map-frame{height:58vh;min-height:330px}.city-viewport .maplibregl-ctrl-group button{width:32px;height:32px}.city-viewport .maplibregl-ctrl-attrib{font-size:8px}}
+
+
+/* Setores fictícios da cidade */
+.game-zone-popup{min-width:190px;max-width:240px}
+.game-zone-popup strong{display:block;font:700 17px 'Barlow Condensed';color:#d9b477;margin:0 18px 5px 0}
+.game-zone-popup p{font:10px/1.55 'DM Sans',sans-serif;color:#c1c6cf;margin:0 0 8px}
+.game-zone-popup span{font:8px 'DM Sans',sans-serif;letter-spacing:.7px;color:#d2aa70;text-transform:uppercase}
+.map-legend{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;flex-wrap:wrap;gap:7px;padding:8px 9px;background:#111820e8;border:1px solid #59636b;max-width:calc(100% - 24px)}
+.map-legend span{display:flex;align-items:center;gap:5px;font-size:8px;color:#e0e3e7;letter-spacing:.5px}
+.map-legend i{width:8px;height:8px;display:inline-block;border-radius:2px}
+.legend-west{background:#c99b60}.legend-east{background:#78a99a}.legend-north{background:#8e9ac4}.legend-south{background:#b18db8}
+@media(max-width:650px){.map-legend{left:10px;right:10px;bottom:10px;justify-content:center}.map-legend span{font-size:7px}}
