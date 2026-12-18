@@ -19,7 +19,7 @@ export type Organization = {
 export type CityBuilding = {
   id: string;
   name: string;
-  type: 'house' | 'apartment' | 'shop';
+  type: 'house' | 'apartment' | 'shop' | 'clinic' | 'school';
   label: string;
   neighborhood: string;
   lotId: string;
