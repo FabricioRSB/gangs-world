@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, Popup } from 'maplibre-gl';
-import type { FeatureCollection, Polygon } from 'geojson';
+import type { FeatureCollection, Point, Polygon } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 const RIO_GRANDE_CENTER: [number, number] = [-52.09861, -32.035];
@@ -13,81 +13,30 @@ type GameZone = {
   status: string;
 };
 
+type GamePlace = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+};
+
 const GAME_ZONES: FeatureCollection<Polygon, GameZone> = {
   type: 'FeatureCollection',
   features: [
-    {
-      type: 'Feature',
-      properties: {
-        id: 'sector-west',
-        name: 'Setor Sul-Oeste',
-        description: 'Área demonstrativa para futuras construções, serviços e atividades civis do jogo.',
-        color: '#c99b60',
-        status: 'Em desenvolvimento',
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[
-          [-52.1066, -32.0412], [-52.0986, -32.0412],
-          [-52.0986, -32.0350], [-52.1066, -32.0350],
-          [-52.1066, -32.0412],
-        ]],
-      },
-    },
-    {
-      type: 'Feature',
-      properties: {
-        id: 'sector-east',
-        name: 'Setor Sul-Leste',
-        description: 'Área demonstrativa reservada para expansão urbana e serviços fictícios.',
-        color: '#78a99a',
-        status: 'Em desenvolvimento',
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[
-          [-52.0986, -32.0412], [-52.0906, -32.0412],
-          [-52.0906, -32.0350], [-52.0986, -32.0350],
-          [-52.0986, -32.0412],
-        ]],
-      },
-    },
-    {
-      type: 'Feature',
-      properties: {
-        id: 'sector-north',
-        name: 'Setor Norte-Oeste',
-        description: 'Área demonstrativa para bairros, equipamentos públicos e pontos de interesse fictícios.',
-        color: '#8e9ac4',
-        status: 'Em desenvolvimento',
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[
-          [-52.1066, -32.0350], [-52.0986, -32.0350],
-          [-52.0986, -32.0288], [-52.1066, -32.0288],
-          [-52.1066, -32.0350],
-        ]],
-      },
-    },
-    {
-      type: 'Feature',
-      properties: {
-        id: 'sector-south',
-        name: 'Setor Norte-Leste',
-        description: 'Área demonstrativa para moradias, lazer e infraestrutura urbana fictícia.',
-        color: '#b18db8',
-        status: 'Em desenvolvimento',
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[
-          [-52.0986, -32.0350], [-52.0906, -32.0350],
-          [-52.0906, -32.0288], [-52.0986, -32.0288],
-          [-52.0986, -32.0350],
-        ]],
-      },
-    },
+    { type: 'Feature', properties: { id: 'sector-west', name: 'Setor Sul-Oeste', description: 'Área demonstrativa para futuras construções, serviços e atividades civis do jogo.', color: '#c99b60', status: 'Em desenvolvimento' }, geometry: { type: 'Polygon', coordinates: [[[-52.1066, -32.0412], [-52.0986, -32.0412], [-52.0986, -32.0350], [-52.1066, -32.0350], [-52.1066, -32.0412]]] } },
+    { type: 'Feature', properties: { id: 'sector-east', name: 'Setor Sul-Leste', description: 'Área demonstrativa reservada para expansão urbana e serviços fictícios.', color: '#78a99a', status: 'Em desenvolvimento' }, geometry: { type: 'Polygon', coordinates: [[[-52.0986, -32.0412], [-52.0906, -32.0412], [-52.0906, -32.0350], [-52.0986, -32.0350], [-52.0986, -32.0412]]] } },
+    { type: 'Feature', properties: { id: 'sector-north', name: 'Setor Norte-Oeste', description: 'Área demonstrativa para bairros, equipamentos públicos e pontos de interesse fictícios.', color: '#8e9ac4', status: 'Em desenvolvimento' }, geometry: { type: 'Polygon', coordinates: [[[-52.1066, -32.0350], [-52.0986, -32.0350], [-52.0986, -32.0288], [-52.1066, -32.0288], [-52.1066, -32.0350]]] } },
+    { type: 'Feature', properties: { id: 'sector-south', name: 'Setor Norte-Leste', description: 'Área demonstrativa para moradias, lazer e infraestrutura urbana fictícia.', color: '#b18db8', status: 'Em desenvolvimento' }, geometry: { type: 'Polygon', coordinates: [[[-52.0986, -32.0350], [-52.0906, -32.0350], [-52.0906, -32.0288], [-52.0986, -32.0288], [-52.0986, -32.0350]]] } },
+  ],
+};
+
+const GAME_PLACES: FeatureCollection<Point, GamePlace> = {
+  type: 'FeatureCollection',
+  features: [
+    { type: 'Feature', properties: { id: 'square', name: 'Praça da Estação', category: 'Lazer', description: 'Ponto de lazer fictício para encontros e eventos comunitários.' }, geometry: { type: 'Point', coordinates: [-52.1022, -32.0382] } },
+    { type: 'Feature', properties: { id: 'clinic', name: 'Clínica do Porto', category: 'Saúde', description: 'Equipamento de saúde fictício que poderá atender moradores da cidade.' }, geometry: { type: 'Point', coordinates: [-52.0947, -32.0384] } },
+    { type: 'Feature', properties: { id: 'school', name: 'Escola Horizonte', category: 'Educação', description: 'Equipamento educacional fictício para futuras mecânicas de desenvolvimento urbano.' }, geometry: { type: 'Point', coordinates: [-52.1020, -32.0317] } },
+    { type: 'Feature', properties: { id: 'park', name: 'Parque das Águas', category: 'Natureza', description: 'Área verde fictícia reservada para lazer e qualidade de vida.' }, geometry: { type: 'Point', coordinates: [-52.0948, -32.0316] } },
   ],
 };
 
@@ -137,72 +86,79 @@ export default function CityViewport() {
     map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
 
     map.once('load', () => {
-      map.addSource('game-zones', {
-        type: 'geojson',
-        data: GAME_ZONES,
-      });
-
+      map.addSource('game-zones', { type: 'geojson', data: GAME_ZONES });
       map.addLayer({
         id: 'game-zones-fill',
         type: 'fill',
         source: 'game-zones',
-        paint: {
-          'fill-color': ['get', 'color'],
-          'fill-opacity': 0.19,
-        },
+        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.19 },
       });
-
       map.addLayer({
         id: 'game-zones-outline',
         type: 'line',
         source: 'game-zones',
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': 2,
-          'line-opacity': 0.9,
-          'line-dasharray': [2, 1.5],
-        },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-opacity': 0.9, 'line-dasharray': [2, 1.5] },
       });
 
-      map.on('click', 'game-zones-fill', event => {
-        const feature = event.features?.[0];
-        const properties = feature?.properties as GameZone | undefined;
-        if (!properties) return;
+      map.addSource('game-places', { type: 'geojson', data: GAME_PLACES });
+      map.addLayer({
+        id: 'game-places-halo',
+        type: 'circle',
+        source: 'game-places',
+        paint: { 'circle-radius': 9, 'circle-color': '#17212a', 'circle-stroke-color': '#f0d3a0', 'circle-stroke-width': 2 },
+      });
+      map.addLayer({
+        id: 'game-places-dot',
+        type: 'circle',
+        source: 'game-places',
+        paint: { 'circle-radius': 4, 'circle-color': '#d8ad70' },
+      });
+      map.addLayer({
+        id: 'game-places-label',
+        type: 'symbol',
+        source: 'game-places',
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Semibold'],
+          'text-size': 10,
+          'text-offset': [0, 1.7],
+          'text-anchor': 'top',
+          'text-allow-overlap': false,
+        },
+        paint: { 'text-color': '#f3e7d2', 'text-halo-color': '#18212a', 'text-halo-width': 1.5 },
+      });
 
-        new Popup({ closeButton: true, closeOnClick: true, offset: 10 })
+      map.on('click', 'game-places-dot', event => {
+        const properties = event.features?.[0]?.properties as GamePlace | undefined;
+        if (!properties) return;
+        new Popup({ closeButton: true, closeOnClick: true, offset: 12 })
           .setLngLat(event.lngLat)
-          .setHTML(
-            '<div class="game-zone-popup">' +
-              '<strong>' + properties.name + '</strong>' +
-              '<p>' + properties.description + '</p>' +
-              '<span>' + properties.status + ' · setor fictício</span>' +
-            '</div>',
-          )
+          .setHTML('<div class="game-zone-popup"><strong>' + properties.name + '</strong><p>' + properties.description + '</p><span>' + properties.category + ' · local fictício</span></div>')
           .addTo(map);
       });
 
-      map.on('mouseenter', 'game-zones-fill', () => {
-        map.getCanvas().style.cursor = 'pointer';
+      map.on('click', 'game-zones-fill', event => {
+        const properties = event.features?.[0]?.properties as GameZone | undefined;
+        if (!properties) return;
+        new Popup({ closeButton: true, closeOnClick: true, offset: 10 })
+          .setLngLat(event.lngLat)
+          .setHTML('<div class="game-zone-popup"><strong>' + properties.name + '</strong><p>' + properties.description + '</p><span>' + properties.status + ' · setor fictício</span></div>')
+          .addTo(map);
       });
-      map.on('mouseleave', 'game-zones-fill', () => {
-        map.getCanvas().style.cursor = '';
-      });
+
+      for (const layer of ['game-zones-fill', 'game-places-dot']) {
+        map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+        map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+      }
 
       setStatus('ready');
       new Marker({ color: '#e3c18a' })
         .setLngLat(RIO_GRANDE_CENTER)
-        .setPopup(
-          new Popup({ offset: 26 }).setText(
-            'Rio Grande, RS — referência geográfica inicial da campanha.',
-          ),
-        )
+        .setPopup(new Popup({ offset: 26 }).setText('Rio Grande, RS — referência geográfica inicial da campanha.'))
         .addTo(map);
     });
 
-    map.on('error', () => {
-      setStatus(current => current === 'ready' ? current : 'error');
-    });
-
+    map.on('error', () => setStatus(current => current === 'ready' ? current : 'error'));
     return () => {
       mapRef.current = null;
       map.remove();
@@ -211,25 +167,20 @@ export default function CityViewport() {
 
   return (
     <div className="city-map-frame">
-      <div
-        className="city-viewport"
-        ref={hostRef}
-        aria-label="Mapa interativo de Rio Grande com setores demonstrativos fictícios"
-      />
+      <div className="city-viewport" ref={hostRef} aria-label="Mapa interativo de Rio Grande com setores e pontos de interesse fictícios" />
       {status !== 'ready' && (
         <div className={status === 'error' ? 'map-status map-status-error' : 'map-status'}>
-          {status === 'error'
-            ? 'Não foi possível carregar o mapa. Verifique sua conexão e tente novamente.'
-            : 'Carregando mapa e setores da cidade…'}
+          {status === 'error' ? 'Não foi possível carregar o mapa. Verifique sua conexão e tente novamente.' : 'Carregando mapa e pontos de interesse…'}
         </div>
       )}
-      <div className="map-coordinate-chip">SETORES DE JOGO · FICTÍCIOS</div>
+      <div className="map-coordinate-chip">SETORES E LOCAIS · FICTÍCIOS</div>
       <div className="map-legend" aria-label="Legenda dos setores">
         <span><i className="legend-west" /> Sul-Oeste</span>
         <span><i className="legend-east" /> Sul-Leste</span>
         <span><i className="legend-north" /> Norte-Oeste</span>
         <span><i className="legend-south" /> Norte-Leste</span>
       </div>
+      <div className="map-place-hint"><i /> Pontos de interesse fictícios</div>
     </div>
   );
 }
