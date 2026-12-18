@@ -6,7 +6,7 @@ Jogo web de gerenciamento e estratégia ambientado no Brasil.
 - Mapa jogável restrito ao território brasileiro.
 - Primeira cidade: Rio Grande, Rio Grande do Sul.
 - Base cartográfica geográfica real com OpenStreetMap e MapLibre GL JS.
-- Camadas de gameplay (distritos, edifícios, marcadores e elementos 2.5D) serão fictícias e separadas da cartografia de referência.
+- Camadas de gameplay (setores, bairros, edifícios, marcadores e elementos 2.5D) são fictícias e separadas da cartografia de referência.
 - Organizações, personagens, relações, eventos e disputas do gameplay são fictícios e simulados.
 - Referências históricas reais ficam em uma área enciclopédica separada, com fontes e contexto.
 
@@ -34,4 +34,4 @@ O servidor público de tiles do OpenStreetMap tem capacidade limitada e polític
 - `src/persistence`: armazenamento local
 
 ## Estado
-Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade agora mostra a cartografia real de Rio Grande e permite arrastar, aproximar e afastar. O mapa usa importações nomeadas do MapLibre GL JS. Ainda não existem bairros jogáveis, territórios, edifícios interativos ou simulação econômica completa.
+Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade mostra a cartografia real de Rio Grande e quatro setores demonstrativos fictícios, desenhados como polígonos interativos sobre o mapa. Toque em um setor para consultar sua descrição. Esses polígonos são abstrações de gameplay, não limites oficiais de bairros nem dados de atuação real. O mapa usa importações nomeadas do MapLibre GL JS. Ainda não existem edifícios interativos, economia simulada ou sistemas completos de gestão urbana.\n\nA versão 0.4.0 inaugura a primeira camada de gameplay geográfica. Os próximos passos são converter setores em bairros configuráveis, adicionar edifícios civis fictícios e implementar seleção e construção com controles adequados para toque.
