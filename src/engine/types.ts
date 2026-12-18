@@ -4,6 +4,9 @@ export type CampaignEvent = {
   title: string;
   description: string;
   category: 'system' | 'city' | 'organization';
+  neighborhood?: string;
+  expiresDay?: number;
+  populationGrowthModifier?: number;
 };
 
 export type Organization = {
