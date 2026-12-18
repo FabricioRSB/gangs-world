@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl, Popup } from 'maplibre-gl';
 import type { Feature, FeatureCollection, Point, Polygon } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { CityBuilding } from '../engine/types';
+import { useCampaignStore } from '../stores/campaign';
 
 const CENTER: [number, number] = [-52.09861, -32.035];
 
@@ -10,7 +12,7 @@ type Place = { id: string; name: string; category: string; description: string }
 type Neighborhood = { id: string; name: string; sector: string; profile: string; description: string; color: string };
 type Lot = { id: string; name: string; neighborhood: string; sector: string; profile: string; status: string; description: string };
 type Building = { id: string; name: string; type: 'house' | 'apartment' | 'shop' | 'community'; label: string; neighborhood: string; lotId: string; coordinates: [number, number]; description: string };
-type Selection = { kind: string; name: string; category: string; description: string };
+type Selection = { kind: string; name: string; category: string; description: string; lotId?: string; neighborhood?: string; coordinates?: [number, number] };
 
 const ZONES: FeatureCollection<Polygon, Zone> = {
   type: 'FeatureCollection',
@@ -45,16 +47,6 @@ const NEIGHBORHOODS: FeatureCollection<Polygon, Neighborhood> = {
 };
 
 
-const BUILDINGS: Building[] = [
-  { id: 'house-estuario', name: 'Casa do Estuário', type: 'house', label: 'Residência', neighborhood: 'Estuário', lotId: 'estuario-a', coordinates: [-52.1046,-32.0404], description: 'Edifício residencial demonstrativo de pequeno porte.' },
-  { id: 'shop-docas', name: 'Mercado das Docas', type: 'shop', label: 'Comércio', neighborhood: 'Vila das Docas', lotId: 'docas-b', coordinates: [-52.1006,-32.0369], description: 'Comércio fictício de bairro, apenas visual nesta etapa.' },
-  { id: 'apartment-marinheiros', name: 'Residencial Brisa', type: 'apartment', label: 'Residencial', neighborhood: 'Jardim dos Marinheiros', lotId: 'marinheiros-a', coordinates: [-52.0966,-32.0404], description: 'Edifício residencial demonstrativo de vários pavimentos.' },
-  { id: 'shop-farol', name: 'Galeria Farol', type: 'shop', label: 'Comércio', neighborhood: 'Alto do Farol', lotId: 'farol-b', coordinates: [-52.0926,-32.0369], description: 'Pequena galeria comercial fictícia.' },
-  { id: 'house-horizonte', name: 'Casa Horizonte', type: 'house', label: 'Residência', neighborhood: 'Parque Horizonte', lotId: 'horizonte-a', coordinates: [-52.1046,-32.0342], description: 'Residência fictícia em área de perfil verde.' },
-  { id: 'community-estacao', name: 'Centro Comunitário', type: 'community', label: 'Comunitário', neighborhood: 'Vila da Estação', lotId: 'estacao-b', coordinates: [-52.1006,-32.0303], description: 'Equipamento comunitário fictício.' },
-  { id: 'apartment-aguas', name: 'Edifício das Águas', type: 'apartment', label: 'Residencial', neighborhood: 'Jardins das Águas', lotId: 'aguas-a', coordinates: [-52.0966,-32.0342], description: 'Edifício residencial demonstrativo.' },
-  { id: 'shop-porto', name: 'Mercado Novo Porto', type: 'shop', label: 'Comércio', neighborhood: 'Novo Porto', lotId: 'porto-b', coordinates: [-52.0926,-32.0303], description: 'Comércio fictício de pequeno porte.' },
-];
 const OCCUPIED_LOTS = new Set(BUILDINGS.map(building => building.lotId));
 
 const LOTS: FeatureCollection<Polygon, Lot> = {
@@ -94,6 +86,10 @@ export default function CityViewport() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading'|'ready'|'error'>('loading');
   const [selection, setSelection] = useState<Selection|null>(null);
+  const buildings = useCampaignStore(state => state.campaign.buildings);
+  const buildOnLot = useCampaignStore(state => state.buildOnLot);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markersRef = useRef<Marker[]>([]);
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -127,7 +123,7 @@ export default function CityViewport() {
       map.on('click', 'lot-fill', event => {
         const p = event.features?.[0]?.properties as Lot|undefined;
         if (!p) return;
-        setSelection({ kind: 'Terreno demonstrativo', name: p.name, category: p.neighborhood + ' · ' + p.profile + ' · ' + p.status, description: p.description + ' Setor: ' + p.sector + '.' });
+        setSelection({ kind: 'Terreno demonstrativo', name: p.name, category: p.neighborhood + ' · ' + p.profile + ' · ' + p.status, description: p.description + ' Setor: ' + p.sector + '.', lotId: p.id, neighborhood: p.neighborhood, coordinates: [event.lngLat.lng, event.lngLat.lat] });
       });
       map.on('click', 'neighborhood-fill', event => {
         const p = event.features?.[0]?.properties as Neighborhood|undefined;
@@ -152,38 +148,49 @@ export default function CityViewport() {
         map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
       }
 
-      BUILDINGS.forEach(building => {
-        const markerElement = document.createElement('button');
-        markerElement.type = 'button';
-        markerElement.className = 'city-building-marker building-' + building.type;
-        markerElement.setAttribute('aria-label', building.name + ', ' + building.label);
-        markerElement.innerHTML = '<span class="building-shadow"></span><span class="building-art"><i></i><b></b><em></em></span><span class="building-caption">' + building.label + '</span>';
-        markerElement.addEventListener('click', event => {
-          event.stopPropagation();
-          setSelection({
-            kind: 'Edifício civil demonstrativo',
-            name: building.name,
-            category: building.label + ' · ' + building.neighborhood,
-            description: building.description + ' Ocupa um terreno fictício. A construção ainda não pode ser alterada nesta versão.',
-          });
-        });
-        new Marker({ element: markerElement, anchor: 'bottom' }).setLngLat(building.coordinates).addTo(map);
-      });
 
+
+      mapRef.current = map;
       setStatus('ready');
       new Marker({ color: '#e3c18a' }).setLngLat(CENTER).setPopup(new Popup({ offset: 26 }).setText('Rio Grande, RS — referência geográfica inicial da campanha.')).addTo(map);
     });
     map.on('error', () => setStatus(current => current === 'ready' ? current : 'error'));
-    return () => map.remove();
+    return () => { markersRef.current.forEach(marker => marker.remove()); markersRef.current = []; mapRef.current = null; map.remove(); };
   }, []);
+
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = buildings.map((building: CityBuilding) => {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = 'city-building-marker building-' + building.type;
+      element.setAttribute('aria-label', building.name + ', ' + building.label);
+      element.innerHTML = '<span class="building-shadow"></span><span class="building-art"><i></i><b></b><em></em></span><span class="building-caption">' + building.label + '</span>';
+      element.addEventListener('click', event => {
+        event.stopPropagation();
+        setSelection({ kind: 'Edifício civil', name: building.name, category: building.label + ' · ' + building.neighborhood, description: building.description });
+      });
+      return new Marker({ element, anchor: 'bottom' }).setLngLat(building.coordinates).addTo(map);
+    });
+  }, [buildings, status]);
+
+  const handleBuild = async (type: CityBuilding['type']) => {
+    if (!selection?.lotId || !selection.neighborhood || !selection.coordinates) return;
+    const success = await buildOnLot(selection.lotId, selection.neighborhood, type, selection.coordinates);
+    if (success) setSelection(null);
+  };
 
   return <div className="city-map-frame">
     <div className="city-viewport" ref={hostRef} aria-label="Mapa de Rio Grande com setores, bairros e terrenos fictícios" />
     {status !== 'ready' && <div className={status === 'error' ? 'map-status map-status-error' : 'map-status'}>{status === 'error' ? 'Não foi possível carregar o mapa. Verifique sua conexão.' : 'Carregando mapa, bairros e terrenos…'}</div>}
-    <div className="map-coordinate-chip">8 BAIRROS · 32 TERRENOS · 8 EDIFÍCIOS</div>
+    <div className="map-coordinate-chip">8 BAIRROS · 32 TERRENOS · {buildings.length} EDIFÍCIOS</div>
     {selection && <section className="map-selection-card" aria-live="polite">
       <div className="map-selection-top"><span>{selection.kind}</span><button onClick={() => setSelection(null)} aria-label="Fechar detalhes">×</button></div>
       <strong>{selection.name}</strong><p>{selection.description}</p><span className="map-selection-category">{selection.category}</span>
+      {selection.lotId && <div className="build-actions"><strong>Construir neste terreno</strong><button onClick={() => void handleBuild('house')}>Casa</button><button onClick={() => void handleBuild('apartment')}>Prédio</button><button onClick={() => void handleBuild('shop')}>Comércio</button></div>}
     </section>}
     <div className="map-legend" aria-label="Legenda dos setores"><span><i className="legend-west"/> Sul-Oeste</span><span><i className="legend-east"/> Sul-Leste</span><span><i className="legend-north"/> Norte-Oeste</span><span><i className="legend-south"/> Norte-Leste</span></div>
     <div className="map-place-hint"><i/> Toque em bairros, terrenos e edifícios para selecionar</div>
