@@ -51,7 +51,7 @@ export default function App() {
           {screen === 'organization' && <div className="panel creation-panel"><div className="panel-title"><div><span className="eyebrow">PERSONALIZAÇÃO</span><h4>Identidade da organização</h4></div><Shield size={18}/></div><p className="subtle">Crie uma organização inteiramente fictícia para sua campanha.</p><label>Nome da organização<input maxLength={32} value={organizationName} onChange={event => setOrganizationName(event.target.value)} placeholder="Nome da organização"/></label><label>Sigla<input maxLength={4} value={acronym} onChange={event => setAcronym(event.target.value.toUpperCase())} placeholder="SIGLA"/></label><button className="primary-btn" disabled={!organizationName.trim() || !acronym.trim()} onClick={() => void createOrganization(organizationName, acronym, '#c99b60', '#27313a')}>Salvar identidade <ChevronRight size={16}/></button>{playerOrganization && <div className="saved-identity"><div className="crest">{playerOrganization.acronym}</div><div><strong>{playerOrganization.name}</strong><small>Salvo nesta campanha</small></div></div>}</div>}
         </section>
         <section className="bottom-actions"><div><span className="eyebrow">CONTROLE DO TEMPO</span><strong>Avance a simulação</strong><small>Cada avanço representa um dia fictício.</small></div><button className="primary-btn" onClick={() => void advanceDay()}>Avançar 1 dia <ChevronRight size={16}/></button></section>
-        <footer>GANGS WORLD <span>·</span> PROJETO INDEPENDENTE <span>·</span> V0.2.0</footer>
+        <footer>GANGS WORLD <span>·</span> PROJETO INDEPENDENTE <span>·</span> V0.3.0</footer>
       </div>
     </main>
   </div>;
