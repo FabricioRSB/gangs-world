@@ -80,8 +80,8 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
     if (current.buildings.some(building => building.lotId === lotId)) return { ok: false, reason: 'Este terreno já está ocupado.' };
     const cost = BUILDING_CATALOG[type].cost;
     if (current.cash < cost) return { ok: false, reason: 'Dinheiro insuficiente para esta construção.' };
-    const names = { house: 'Casa', apartment: 'Residencial', shop: 'Comércio' };
-    const labels = { house: 'Residência', apartment: 'Residencial', shop: 'Comércio' };
+    const names = { house: 'Casa', apartment: 'Residencial', shop: 'Comércio', clinic: 'Posto de saúde', school: 'Escola' };
+    const labels = { house: 'Residência', apartment: 'Residencial', shop: 'Comércio', clinic: 'Saúde', school: 'Educação' };
     const building: CityBuilding = {
       id: 'building-' + lotId + '-' + Date.now(),
       name: names[type] + ' de ' + neighborhood,
