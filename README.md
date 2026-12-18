@@ -33,5 +33,7 @@ O servidor público de tiles do OpenStreetMap tem capacidade limitada e polític
 - `src/stores`: estado da campanha
 - `src/persistence`: armazenamento local
 
-## Estado
-Fundação técnica em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade mostra a cartografia real de Rio Grande, quatro setores fictícios e quatro pontos de interesse civis demonstrativos (praça, clínica, escola e parque). Toque em um setor ou ponto para consultar sua descrição. Esses elementos são abstrações de gameplay, não estabelecimentos reais nem limites oficiais de bairros. O mapa usa importações nomeadas do MapLibre GL JS. Ainda não existem edifícios interativos, economia simulada ou sistemas completos de gestão urbana.\n\nA versão 0.4.0 inaugura a primeira camada de gameplay geográfica. Os pontos de interesse usam camadas GeoJSON do MapLibre e possuem descrições interativas. Os próximos passos são converter setores em bairros configuráveis, adicionar edifícios civis fictícios e implementar seleção e construção com controles adequados para toque.
+## Estado atual — versão 0.5.0
+A fundação técnica está em desenvolvimento na branch `foundation/v0.2.0`. A tela Cidade mostra a cartografia real de Rio Grande, quatro setores fictícios e quatro pontos de interesse civis demonstrativos (praça, clínica, escola e parque). Toque em um setor ou ponto para consultar sua descrição no popup do mapa e no novo painel de detalhes integrado à própria tela. O painel pode ser fechado sem interromper a navegação.
+
+Setores e pontos são abstrações fictícias de gameplay: não representam estabelecimentos reais, bairros oficiais nem limites administrativos. Ainda não existem edifícios interativos, economia simulada ou sistemas completos de gestão urbana. A próxima etapa é estruturar bairros fictícios configuráveis e preparar os terrenos para futura construção, com controles adequados para toque.
