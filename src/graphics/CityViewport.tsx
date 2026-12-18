@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import maplibregl, { type Map as MapLibreMap } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, Popup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 const RIO_GRANDE_CENTER: [number, number] = [-52.09861, -32.035];
@@ -12,7 +12,7 @@ export default function CityViewport() {
   useEffect(() => {
     if (!hostRef.current) return;
 
-    const map = new maplibregl.Map({
+    const map = new MapLibreMap({
       container: hostRef.current,
       style: {
         version: 8,
@@ -47,14 +47,14 @@ export default function CityViewport() {
     });
 
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+    map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
 
     map.once('load', () => {
       setStatus('ready');
-      new maplibregl.Marker({ color: '#d4a968' })
+      new Marker({ color: '#d4a968' })
         .setLngLat(RIO_GRANDE_CENTER)
         .setPopup(
-          new maplibregl.Popup({ offset: 26 }).setText(
+          new Popup({ offset: 26 }).setText(
             'Rio Grande, RS — centro urbano de referência da campanha.',
           ),
         )
