@@ -24,6 +24,12 @@ export type NeighborhoodMetrics = {
   commercialGap: number;
   commercialActivity: number;
   commercialActivityLabel: 'Sem comércio' | 'Baixa' | 'Moderada' | 'Alta';
+  clinics: number;
+  schools: number;
+  healthCoverage: number;
+  educationCoverage: number;
+  qualityOfLife: number;
+  serviceNeeds: string[];
 };
 
 export function getBuildingHousingCapacity(building: CityBuilding): number {
@@ -74,7 +80,7 @@ export function deriveNeighborhoodMetrics(
     const recommendedCommercials = Math.ceil(population / 30);
     const commercialGap = Math.max(0, recommendedCommercials - commercial.length);
     const commercialActivity = commercial.length === 0 ? 0 : Math.min(100, Math.round((population / (commercial.length * 30)) * 100));
-    const commercialActivityLabel = commercial.length === 0 ? 'Sem comércio' : commercialActivity < 40 ? 'Baixa' : commercialActivity < 80 ? 'Moderada' : 'Alta';
+    const commercialActivityLabel = commercial.length === 0 ? 'Sem comércio' : commercialActivity < 40 ? 'Baixa' : commercialActivity < 80 ? 'Moderada' : 'Alta';\n    const healthCapacity = clinics.reduce((total, building) => total + 80 + (building.level - 1) * 40, 0);\n    const educationCapacity = schools.reduce((total, building) => total + 100 + (building.level - 1) * 50, 0);\n    const healthCoverage = population === 0 ? 100 : Math.min(100, Math.round((healthCapacity / population) * 100));\n    const educationCoverage = population === 0 ? 100 : Math.min(100, Math.round((educationCapacity / population) * 100));\n    const qualityOfLife = Math.round(healthCoverage * 0.4 + educationCoverage * 0.4 + (commercial.length > 0 ? commercialActivity : 0) * 0.2);\n    const serviceNeeds = [healthCoverage < 100 ? 'Saúde' : '', educationCoverage < 100 ? 'Educação' : ''].filter(Boolean);
     return {
       name,
       population,
