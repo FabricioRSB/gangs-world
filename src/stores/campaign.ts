@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { CampaignState, CityBuilding } from '../engine/types';
 import { processDailyTurn } from '../engine/turns';
 import { loadCampaign, saveCampaign } from '../persistence/database';
-import { BUILDING_CATALOG } from '../engine/buildings';
+import { BUILDING_CATALOG, DEMOLITION_REFUND_RATE, MAX_BUILDING_LEVEL } from '../engine/buildings';
 
 const CAMPAIGN_ID = 'local-campaign-01';
 
@@ -44,6 +44,8 @@ type CampaignStore = {
   advanceDay: () => Promise<void>;
   createOrganization: (name: string, acronym: string, primaryColor: string, secondaryColor: string) => Promise<void>;
   buildOnLot: (lotId: string, neighborhood: string, type: CityBuilding['type'], coordinates: [number, number]) => Promise<{ ok: boolean; reason?: string }>;
+  upgradeBuilding: (buildingId: string) => Promise<{ ok: boolean; reason?: string }>;
+  demolishBuilding: (buildingId: string) => Promise<{ ok: boolean; refund?: number; reason?: string }>;
 };
 
 export const useCampaignStore = create<CampaignStore>((set, get) => ({
@@ -84,6 +86,27 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
     set({ campaign: next });
     await saveCampaign(next);
     return { ok: true };
+  },
+  upgradeBuilding: async (buildingId) => {
+    const current = get().campaign;
+    const target = current.buildings.find(item => item.id === buildingId);
+    if (!target) return { ok: false, reason: 'Edifício não encontrado.' };
+    if (target.level >= MAX_BUILDING_LEVEL) return { ok: false, reason: 'Este edifício já está no nível máximo.' };
+    const cost = BUILDING_CATALOG[target.type].upgradeBaseCost * target.level;
+    if (current.cash < cost) return { ok: false, reason: 'Dinheiro insuficiente para esta melhoria.' };
+    const upgraded = { ...target, level: target.level + 1, description: target.description.replace(/ Nível [0-9]+\./g, '') + ' Nível ' + (target.level + 1) + '.' };
+    const next = { ...current, cash: current.cash - cost, buildings: current.buildings.map(item => item.id === buildingId ? upgraded : item), updatedAt: Date.now(), events: [{ id: 'upgrade-' + buildingId + '-' + Date.now(), day: current.day, title: upgraded.name + ' melhorado', description: 'O edifício chegou ao nível ' + upgraded.level + ' por ' + cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '.', category: 'city' as const }, ...current.events] };
+    set({ campaign: next }); await saveCampaign(next); return { ok: true };
+  },
+  demolishBuilding: async (buildingId) => {
+    const current = get().campaign;
+    const target = current.buildings.find(item => item.id === buildingId);
+    if (!target) return { ok: false, reason: 'Edifício não encontrado.' };
+    const baseCost = BUILDING_CATALOG[target.type].cost;
+    const invested = baseCost + BUILDING_CATALOG[target.type].upgradeBaseCost * Math.max(0, target.level - 1);
+    const refund = Math.floor(invested * DEMOLITION_REFUND_RATE);
+    const next = { ...current, cash: current.cash + refund, buildings: current.buildings.filter(item => item.id !== buildingId), updatedAt: Date.now(), events: [{ id: 'demolish-' + buildingId + '-' + Date.now(), day: current.day, title: target.name + ' demolido', description: 'Demolição concluída. Reembolso de ' + refund.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '.', category: 'city' as const }, ...current.events] };
+    set({ campaign: next }); await saveCampaign(next); return { ok: true, refund };
   },
   createOrganization: async (name, acronym, primaryColor, secondaryColor) => {
     const current = get().campaign;
