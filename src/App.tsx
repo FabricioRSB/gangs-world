@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Activity, CalendarDays, ChevronRight, CircleDollarSign, Map, Menu, Shield, Users, X } from 'lucide-react';
 import CityViewport from './graphics/CityViewport';
 import { useCampaignStore } from './stores/campaign';
@@ -56,6 +57,6 @@ export default function App() {
   </div>;
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return <div className="stat"><div className="stat-icon">{icon}</div><div><small>{label}</small><strong>{value}</strong><span className="muted">Dados da campanha</span></div></div>;
 }
