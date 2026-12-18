@@ -136,3 +136,23 @@
 .urban-overview{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1000px){.urban-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.urban-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.commerce-indicator>div:first-child{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Serviços públicos e qualidade de vida — v1.4.0 */
+.build-clinic .building-art{background:#b7c7c5;border-color:#d8ece6}
+.build-clinic .building-art:before{background:#e7f0e9}
+.build-clinic .building-art i{background:#b94f4f;width:17px;height:5px;left:7px;top:9px;border:0}
+.build-clinic .building-art i:after{content:'';position:absolute;left:6px;top:-6px;width:5px;height:17px;background:#b94f4f}
+.build-school .building-art{background:#c6b58b;border-color:#e8d8b5}
+.build-school .building-art:before{background:#e5d4a9}
+.build-school .building-art i{width:19px;height:10px;left:6px;top:8px;background:#526a78}
+.service-indicators{display:grid;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid #303941}
+.service-indicators>div:not(.development-track){display:flex;justify-content:space-between;gap:8px;align-items:center}
+.service-indicators span{font-size:8px;color:#aab3bd}
+.service-indicators strong{font-size:8px;color:#d8b477}
+.service-indicators .development-track{height:4px;margin:0 0 4px}
+.service-indicators .development-track i{background:#83a99b}
+.service-indicators .quality-row{padding-top:5px;border-top:1px solid #303941}
+.service-indicators .quality-row strong{font-size:10px}
+.service-needs{font-size:8px;color:#e0ae83}
+.build-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.build-actions>strong{grid-column:1/-1}
