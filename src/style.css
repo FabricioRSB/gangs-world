@@ -88,3 +88,15 @@
 .build-preview button:disabled{opacity:.45}
 .build-preview .build-cancel{background:transparent;color:#d9dce1;border-color:#59636b}
 .build-preview small,.build-message{color:#efb2a5;font-size:9px}
+
+
+.building-level-2 .building-art{filter:brightness(1.12);transform:skewY(-8deg) scale(1.08);border-color:#f0d3a0}
+.building-level-3 .building-art{filter:brightness(1.28) saturate(1.15);transform:skewY(-8deg) scale(1.16);border-color:#f6d58d;box-shadow:8px 5px 0 #59616a,0 0 10px #e5bd75aa}
+.building-level-2 .building-caption,.building-level-3 .building-caption{border-color:#d8ad70}
+.building-management{display:grid;gap:7px;margin-top:11px;padding:10px;background:#202b34;border:1px solid #8b7555}
+.building-management strong{font-size:11px;color:#f0e4ce}
+.building-management span{font-size:9px;color:#d8bd91}
+.building-management button{padding:9px;background:#a47b49;border:1px solid #d8b477;color:#101820;font-size:9px;font-weight:800}
+.building-management button:disabled{opacity:.45}
+.building-management .demolish-button{background:#452e2d;border-color:#a96d63;color:#f2d8d3}
+.building-management small{font-size:9px;color:#efb2a5}
