@@ -100,3 +100,22 @@
 .building-management button:disabled{opacity:.45}
 .building-management .demolish-button{background:#452e2d;border-color:#a96d63;color:#f2d8d3}
 .building-management small{font-size:9px;color:#efb2a5}
+
+
+.urban-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.urban-metric{display:grid;gap:4px;padding:11px;background:#171d24;border:1px solid #343d46;min-width:0}
+.urban-metric small{font-size:7px;letter-spacing:.8px;color:#aeb5bf}
+.urban-metric strong{font:700 23px 'Barlow Condensed';color:#f0e4ce}
+.urban-metric span{font-size:8px;color:#8f9aa5}
+.neighborhood-metrics{margin:17px 0 12px}
+.urban-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.urban-section-title strong{font:600 15px 'Barlow Condensed';color:#e9e1d2}
+.neighborhood-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.neighborhood-metric{padding:11px;background:#171d24;border:1px solid #343d46;min-width:0}
+.neighborhood-metric-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.neighborhood-metric-head strong{font-size:10px;color:#e7dfd1}
+.neighborhood-metric-head span{font-size:9px;color:#d8b477;font-weight:700}
+.development-track{height:5px;margin:9px 0;background:#303941;overflow:hidden}
+.development-track i{display:block;height:100%;background:#bd9259}
+.neighborhood-metric-data{display:flex;justify-content:space-between;gap:8px;margin-top:5px;color:#a6afb8;font-size:8px}
+@media(max-width:650px){.urban-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.urban-metric{padding:9px}.urban-metric strong{font-size:21px}.neighborhood-metric-grid{grid-template-columns:1fr}.urban-section-title{align-items:flex-start;flex-direction:column;gap:4px}}
