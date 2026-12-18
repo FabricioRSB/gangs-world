@@ -51,15 +51,20 @@ export function createInitialPopulation(buildings: CityBuilding[]): Record<strin
 export function simulateDailyPopulation(
   buildings: CityBuilding[],
   currentPopulation: Record<string, number>,
+  neighborhoodModifiers: Record<string, number> = {},
 ): { population: Record<string, number>; totalGrowth: number } {
   let totalGrowth = 0;
+  const qualityByNeighborhood = new Map(deriveNeighborhoodMetrics(buildings, currentPopulation).map(item => [item.name, item.qualityOfLife]));
   const population = Object.fromEntries(URBAN_NEIGHBORHOODS.map(name => {
     const capacity = buildings
       .filter(building => building.neighborhood === name)
       .reduce((total, building) => total + getBuildingHousingCapacity(building), 0);
     const current = Math.max(0, Math.min(capacity, Math.floor(currentPopulation[name] ?? 0)));
     const vacancy = capacity - current;
-    const growth = vacancy > 0 ? Math.min(2, vacancy, Math.max(1, Math.floor(vacancy * 0.04))) : 0;
+    const baseGrowth = vacancy > 0 ? Math.max(1, Math.floor(vacancy * 0.04)) : 0;
+    const qualityModifier = (qualityByNeighborhood.get(name) ?? 0) >= 80 ? 1 : (qualityByNeighborhood.get(name) ?? 0) < 10 ? -1 : 0;
+    const eventModifier = neighborhoodModifiers[name] ?? 0;
+    const growth = vacancy > 0 ? Math.max(0, Math.min(2, vacancy, baseGrowth + qualityModifier + eventModifier)) : 0;
     totalGrowth += growth;
     return [name, current + growth];
   }));
