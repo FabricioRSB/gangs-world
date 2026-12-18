@@ -25,6 +25,7 @@ export type CityBuilding = {
   lotId: string;
   coordinates: [number, number];
   description: string;
+  level: number;
 };
 
 export type CampaignState = {
