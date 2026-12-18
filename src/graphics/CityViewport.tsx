@@ -67,7 +67,7 @@ function createLots(buildings: CityBuilding[]): FeatureCollection<Polygon, Lot> 
       sector: n.sector,
       profile: n.profile,
       status: occupiedLots.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Edifício demonstrativo' : 'Disponível para planejamento',
-      description: OCCUPIED_LOTS.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Terreno com edifício civil demonstrativo. A construção é apenas visual e não altera o caixa ou a economia.' : 'Terreno fictício disponível para planejamento. Ainda não possui construção e não altera o caixa ou a economia da campanha.',
+      description: occupiedLots.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Terreno com edifício civil demonstrativo. A construção é apenas visual e não altera o caixa ou a economia.' : 'Terreno fictício disponível para planejamento. Ainda não possui construção e não altera o caixa ou a economia da campanha.',
     }, cell.w, cell.s, cell.e, cell.n));
   }),
   };
