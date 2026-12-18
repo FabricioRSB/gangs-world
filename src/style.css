@@ -46,3 +46,27 @@
 .map-selection-card>strong{display:block;color:#f0e4ce;font:700 18px 'Barlow Condensed';margin-top:5px}
 .map-selection-card p{color:#b9c0ca;font-size:10px;line-height:1.5;margin:5px 0 7px}
 .map-selection-category{color:#d8ad70;font-size:8px;letter-spacing:.7px;text-transform:uppercase}
+
+
+/* Edifícios civis 2.5D — marcadores leves sobre o mapa */
+.city-building-marker{position:relative;width:52px;height:66px;padding:0;border:0;background:transparent;cursor:pointer;transform:translateZ(0);filter:drop-shadow(0 3px 3px #0008);-webkit-tap-highlight-color:transparent}
+.building-shadow{position:absolute;left:8px;bottom:9px;width:39px;height:12px;background:#080d12a8;transform:skewX(-35deg);border-radius:50%}
+.building-art{position:absolute;left:10px;bottom:17px;width:32px;height:31px;background:#b9a58b;border:1px solid #e0d0b7;transform:skewY(-8deg);box-shadow:7px 4px 0 #59616a}
+.building-art:before{content:'';position:absolute;left:-7px;top:-5px;width:32px;height:7px;background:#d4b98d;transform:skewX(42deg);border:1px solid #ead8b8}
+.building-art:after{content:'';position:absolute;right:-8px;top:-2px;width:8px;height:31px;background:#737f86;transform:skewY(35deg);transform-origin:left top}
+.building-art i,.building-art b,.building-art em{position:absolute;display:block;background:#263b4a;border:1px solid #e4d5b9;width:6px;height:8px;top:8px;left:5px;z-index:1}
+.building-art b{left:17px}.building-art em{left:11px;top:20px;width:8px;height:11px;background:#594b3c}
+.building-caption{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 4px;background:#111820e8;border:1px solid #8b7555;color:#f0e4ce;font-size:7px;letter-spacing:.3px}
+.building-apartment .building-art{height:42px;width:30px;bottom:17px;background:#9da9ae}
+.building-apartment .building-art:after{height:42px}
+.building-apartment .building-art i,.building-apartment .building-art b,.building-apartment .building-art em{height:7px;top:6px}
+.building-apartment .building-art b{top:18px;left:5px}
+.building-apartment .building-art em{top:30px;left:5px;width:6px;height:7px}
+.building-shop .building-art{background:#b98b65;height:26px}
+.building-shop .building-art:before{background:#e0bd83}
+.building-shop .building-art i{width:18px;height:9px;left:6px;top:7px;background:#344a55}
+.building-community .building-art{background:#9eaa91}
+.building-community .building-art:before{background:#c7d0a8}
+.city-building-marker:focus-visible{outline:2px solid #f0d3a0;outline-offset:3px;border-radius:5px}
+.city-building-marker:active{transform:scale(.94)}
+@media(max-width:650px){.city-building-marker{width:48px;height:61px}.building-caption{font-size:6px}}
