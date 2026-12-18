@@ -4,7 +4,7 @@ import type { Feature, FeatureCollection, Point, Polygon } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { CityBuilding } from '../engine/types';
 import { useCampaignStore } from '../stores/campaign';
-import { BUILDING_CATALOG } from '../engine/buildings';
+import { BUILDING_CATALOG, DEMOLITION_REFUND_RATE, MAX_BUILDING_LEVEL } from '../engine/buildings';
 
 const CENTER: [number, number] = [-52.09861, -32.035];
 
@@ -12,7 +12,7 @@ type Zone = { id: string; name: string; description: string; color: string; stat
 type Place = { id: string; name: string; category: string; description: string };
 type Neighborhood = { id: string; name: string; sector: string; profile: string; description: string; color: string };
 type Lot = { id: string; name: string; neighborhood: string; sector: string; profile: string; status: string; description: string };
-type Selection = { kind: string; name: string; category: string; description: string; lotId?: string; neighborhood?: string; coordinates?: [number, number] };
+type Selection = { kind: string; name: string; category: string; description: string; lotId?: string; neighborhood?: string; coordinates?: [number, number]; buildingId?: string };
 
 const ZONES: FeatureCollection<Polygon, Zone> = {
   type: 'FeatureCollection',
@@ -47,9 +47,9 @@ const NEIGHBORHOODS: FeatureCollection<Polygon, Neighborhood> = {
 };
 
 
-const OCCUPIED_LOTS = new Set(['estuario-a','docas-b','marinheiros-a','farol-b','horizonte-a','estacao-b','aguas-a','porto-b']);
-
-const LOTS: FeatureCollection<Polygon, Lot> = {
+function createLots(buildings: CityBuilding[]): FeatureCollection<Polygon, Lot> {
+  const occupiedLots = new Set(buildings.map(building => building.lotId));
+  return {
   type: 'FeatureCollection',
   features: NEIGHBORHOOD_DATA.flatMap(n => {
     const [w,s,e,north] = n.bounds;
@@ -66,11 +66,12 @@ const LOTS: FeatureCollection<Polygon, Lot> = {
       neighborhood: n.name,
       sector: n.sector,
       profile: n.profile,
-      status: OCCUPIED_LOTS.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Edifício demonstrativo' : 'Disponível para planejamento',
+      status: occupiedLots.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Edifício demonstrativo' : 'Disponível para planejamento',
       description: OCCUPIED_LOTS.has(n.id + '-' + cell.suffix.toLowerCase()) ? 'Terreno com edifício civil demonstrativo. A construção é apenas visual e não altera o caixa ou a economia.' : 'Terreno fictício disponível para planejamento. Ainda não possui construção e não altera o caixa ou a economia da campanha.',
     }, cell.w, cell.s, cell.e, cell.n));
   }),
-};
+  };
+}
 
 const PLACES: FeatureCollection<Point, Place> = {
   type: 'FeatureCollection',
@@ -88,6 +89,8 @@ export default function CityViewport() {
   const [selection, setSelection] = useState<Selection|null>(null);
   const buildings = useCampaignStore(state => state.campaign.buildings);
   const buildOnLot = useCampaignStore(state => state.buildOnLot);
+  const upgradeBuilding = useCampaignStore(state => state.upgradeBuilding);
+  const demolishBuilding = useCampaignStore(state => state.demolishBuilding);
   const cash = useCampaignStore(state => state.campaign.cash);
   const [previewType, setPreviewType] = useState<CityBuilding['type'] | null>(null);
   const [buildMessage, setBuildMessage] = useState('');
@@ -114,7 +117,7 @@ export default function CityViewport() {
       map.addLayer({ id: 'neighborhood-outline', type: 'line', source: 'game-neighborhoods', paint: { 'line-color': ['get','color'], 'line-width': 2.2 } });
       map.addLayer({ id: 'neighborhood-label', type: 'symbol', source: 'game-neighborhoods', layout: { 'text-field': ['get','name'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-max-width': 9 }, paint: { 'text-color': '#f4e6cf', 'text-halo-color': '#17212a', 'text-halo-width': 1.6 } });
 
-      map.addSource('game-lots', { type: 'geojson', data: LOTS });
+      map.addSource('game-lots', { type: 'geojson', data: createLots(useCampaignStore.getState().campaign.buildings) });
       map.addLayer({ id: 'lot-fill', type: 'fill', source: 'game-lots', paint: { 'fill-color': '#e7d2ad', 'fill-opacity': 0.055 } });
       map.addLayer({ id: 'lot-outline', type: 'line', source: 'game-lots', paint: { 'line-color': '#e7d2ad', 'line-width': 1.2, 'line-opacity': 0.8, 'line-dasharray': [1,1] } });
 
@@ -126,10 +129,10 @@ export default function CityViewport() {
       map.on('click', 'lot-fill', event => {
         const p = event.features?.[0]?.properties as Lot|undefined;
         if (!p) return;
-        const existing = buildings.find(building => building.lotId === p.id);
+        const existing = useCampaignStore.getState().campaign.buildings.find(building => building.lotId === p.id);
         setPreviewType(null);
         setBuildMessage('');
-        setSelection({ kind: existing ? 'Terreno ocupado' : 'Terreno disponível', name: p.name, category: p.neighborhood + ' · ' + p.profile + (existing ? ' · Ocupado por ' + existing.name : ' · Livre'), description: existing ? 'Este terreno já possui ' + existing.name + '.' : 'Terreno fictício disponível para construção. Setor: ' + p.sector + '.', lotId: existing ? undefined : p.id, neighborhood: p.neighborhood, coordinates: [event.lngLat.lng, event.lngLat.lat] });
+        setSelection({ kind: existing ? 'Terreno ocupado' : 'Terreno disponível', name: p.name, category: p.neighborhood + ' · ' + p.profile + (existing ? ' · Ocupado por ' + existing.name : ' · Livre'), description: existing ? 'Este terreno já possui ' + existing.name + '.' : 'Terreno fictício disponível para construção. Setor: ' + p.sector + '.', lotId: existing ? undefined : p.id, neighborhood: p.neighborhood, coordinates: [((event.features?.[0]?.geometry as Polygon)?.coordinates[0].reduce((sum, point) => sum + point[0], 0) ?? event.lngLat.lng) / (((event.features?.[0]?.geometry as Polygon)?.coordinates[0].length) || 1), ((event.features?.[0]?.geometry as Polygon)?.coordinates[0].reduce((sum, point) => sum + point[1], 0) ?? event.lngLat.lat) / (((event.features?.[0]?.geometry as Polygon)?.coordinates[0].length) || 1)] });
       });
       map.on('click', 'neighborhood-fill', event => {
         const p = event.features?.[0]?.properties as Neighborhood|undefined;
@@ -168,20 +171,39 @@ export default function CityViewport() {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
+    const lotsSource = map.getSource('game-lots') as import('maplibre-gl').GeoJSONSource | undefined;
+    lotsSource?.setData(createLots(buildings));
     markersRef.current.forEach(marker => marker.remove());
     markersRef.current = buildings.map((building: CityBuilding) => {
       const element = document.createElement('button');
       element.type = 'button';
-      element.className = 'city-building-marker building-' + building.type;
+      element.className = 'city-building-marker building-' + building.type + ' building-level-' + building.level;
       element.setAttribute('aria-label', building.name + ', ' + building.label);
       element.innerHTML = '<span class="building-shadow"></span><span class="building-art"><i></i><b></b><em></em></span><span class="building-caption">' + building.label + '</span>';
       element.addEventListener('click', event => {
         event.stopPropagation();
-        setSelection({ kind: 'Edifício civil', name: building.name, category: building.label + ' · ' + building.neighborhood, description: building.description });
+        setPreviewType(null); setBuildMessage(''); setSelection({ kind: 'Edifício civil', name: building.name, category: building.label + ' · ' + building.neighborhood + ' · Nível ' + building.level, description: building.description, buildingId: building.id });
       });
       return new Marker({ element, anchor: 'bottom' }).setLngLat(building.coordinates).addTo(map);
     });
   }, [buildings, status]);
+
+  const selectedBuilding = selection?.buildingId ? buildings.find(building => building.id === selection.buildingId) : undefined;
+  const upgradeCost = selectedBuilding ? BUILDING_CATALOG[selectedBuilding.type].upgradeBaseCost * selectedBuilding.level : 0;
+  const demolitionRefund = selectedBuilding ? Math.floor((BUILDING_CATALOG[selectedBuilding.type].cost + BUILDING_CATALOG[selectedBuilding.type].upgradeBaseCost * Math.max(0, selectedBuilding.level - 1)) * DEMOLITION_REFUND_RATE) : 0;
+
+  const handleUpgrade = async () => {
+    if (!selectedBuilding) return;
+    const result = await upgradeBuilding(selectedBuilding.id);
+    if (!result.ok) setBuildMessage(result.reason ?? 'Não foi possível melhorar o edifício.');
+    else { setSelection(null); setBuildMessage('Melhoria concluída.'); }
+  };
+  const handleDemolish = async () => {
+    if (!selectedBuilding || !window.confirm('Demolir ' + selectedBuilding.name + '? O terreno ficará disponível novamente.')) return;
+    const result = await demolishBuilding(selectedBuilding.id);
+    if (result.ok) { setSelection(null); setBuildMessage('Edifício demolido. Reembolso: ' + (result.refund ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })); }
+    else setBuildMessage(result.reason ?? 'Não foi possível demolir o edifício.');
+  };
 
   const handleBuild = async () => {
     if (!previewType || !selection?.lotId || !selection.neighborhood || !selection.coordinates) return;
@@ -197,6 +219,7 @@ export default function CityViewport() {
     {selection && <section className="map-selection-card" aria-live="polite">
       <div className="map-selection-top"><span>{selection.kind}</span><button onClick={() => setSelection(null)} aria-label="Fechar detalhes">×</button></div>
       <strong>{selection.name}</strong><p>{selection.description}</p><span className="map-selection-category">{selection.category}</span>
+      {selectedBuilding && <div className="building-management"><strong>Administração do edifício</strong><span>Nível {selectedBuilding.level} de {MAX_BUILDING_LEVEL}</span>{selectedBuilding.level < MAX_BUILDING_LEVEL ? <><span>Melhoria: {upgradeCost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</span><button disabled={cash < upgradeCost} onClick={() => void handleUpgrade()}>Melhorar edifício</button>{cash < upgradeCost && <small>Saldo insuficiente para melhorar.</small>}</> : <small>Nível máximo alcançado.</small>}<span>Reembolso estimado na demolição: {demolitionRefund.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</span><button className="demolish-button" onClick={() => void handleDemolish()}>Demolir edifício</button></div>}
       {selection.lotId && <div className="build-actions"><strong>Escolha uma construção</strong>{(['house','apartment','shop'] as const).map(type => <button key={type} onClick={() => { setPreviewType(type); setBuildMessage(''); }}>{BUILDING_CATALOG[type].label}<small>{BUILDING_CATALOG[type].cost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</small></button>)}</div>}
       {previewType && selection.lotId && <div className="build-preview"><strong>Prévia: {BUILDING_CATALOG[previewType].label}</strong><p>{BUILDING_CATALOG[previewType].description}</p><span>Custo: {BUILDING_CATALOG[previewType].cost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} · Caixa: {cash.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}</span><button disabled={cash < BUILDING_CATALOG[previewType].cost} onClick={() => void handleBuild()}>Confirmar construção</button><button className="build-cancel" onClick={() => setPreviewType(null)}>Cancelar</button>{cash < BUILDING_CATALOG[previewType].cost && <small>Dinheiro insuficiente.</small>}</div>}
       {buildMessage && <p className="build-message">{buildMessage}</p>}
