@@ -20,6 +20,10 @@ export type NeighborhoodMetrics = {
   commercialBuildings: number;
   totalBuildings: number;
   development: number;
+  recommendedCommercials: number;
+  commercialGap: number;
+  commercialActivity: number;
+  commercialActivityLabel: 'Sem comércio' | 'Baixa' | 'Moderada' | 'Alta';
 };
 
 export function getBuildingHousingCapacity(building: CityBuilding): number {
@@ -67,6 +71,10 @@ export function deriveNeighborhoodMetrics(
     const housingCapacity = residential.reduce((total, building) => total + getBuildingHousingCapacity(building), 0);
     const population = Math.min(housingCapacity, Math.max(0, populationByNeighborhood[name] ?? 0));
     const development = Math.min(100, Math.round(population * 1.2 + residential.length * 5 + commercial.length * 8 + localBuildings.reduce((total, building) => total + Math.max(0, building.level - 1) * 3, 0)));
+    const recommendedCommercials = Math.ceil(population / 30);
+    const commercialGap = Math.max(0, recommendedCommercials - commercial.length);
+    const commercialActivity = commercial.length === 0 ? 0 : Math.min(100, Math.round((population / (commercial.length * 30)) * 100));
+    const commercialActivityLabel = commercial.length === 0 ? 'Sem comércio' : commercialActivity < 40 ? 'Baixa' : commercialActivity < 80 ? 'Moderada' : 'Alta';
     return {
       name,
       population,
@@ -76,6 +84,10 @@ export function deriveNeighborhoodMetrics(
       commercialBuildings: commercial.length,
       totalBuildings: localBuildings.length,
       development,
+      recommendedCommercials,
+      commercialGap,
+      commercialActivity,
+      commercialActivityLabel,
     };
   });
 }
