@@ -54,7 +54,7 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
     if (stored) {
       const migrated = { ...stored, buildings: (stored.buildings ?? createInitialCampaign().buildings).map(building => ({ ...building, level: building.level ?? 1 })) };
       set({ campaign: migrated, hydrated: true });
-      if (!stored.buildings) await saveCampaign(migrated);
+      if (!stored.buildings || stored.buildings.some(building => !building.level)) await saveCampaign(migrated);
     }
     else {
       const initial = get().campaign;
