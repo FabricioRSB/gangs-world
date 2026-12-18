@@ -62,7 +62,8 @@ export function simulateDailyPopulation(
     const current = Math.max(0, Math.min(capacity, Math.floor(currentPopulation[name] ?? 0)));
     const vacancy = capacity - current;
     const baseGrowth = vacancy > 0 ? Math.max(1, Math.floor(vacancy * 0.04)) : 0;
-    const qualityModifier = (qualityByNeighborhood.get(name) ?? 0) >= 80 ? 1 : (qualityByNeighborhood.get(name) ?? 0) < 10 ? -1 : 0;
+    const neighborhoodQuality = qualityByNeighborhood.get(name) ?? 0;
+    const qualityModifier = neighborhoodQuality >= 80 ? 1 : neighborhoodQuality > 0 && neighborhoodQuality < 10 ? -1 : 0;
     const eventModifier = neighborhoodModifiers[name] ?? 0;
     const growth = vacancy > 0 ? Math.max(0, Math.min(2, vacancy, baseGrowth + qualityModifier + eventModifier)) : 0;
     totalGrowth += growth;
