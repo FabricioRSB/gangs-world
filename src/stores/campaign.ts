@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { CampaignState, CityBuilding } from '../engine/types';
 import { processDailyTurn } from '../engine/turns';
 import { loadCampaign, saveCampaign } from '../persistence/database';
+import { BUILDING_CATALOG } from '../engine/buildings';
 
 const CAMPAIGN_ID = 'local-campaign-01';
 
@@ -16,14 +17,14 @@ function createInitialCampaign(): CampaignState {
     reputation: 0,
     organizations: [],
     buildings: [
-      { id: 'house-estuario', name: 'Casa do Estuário', type: 'house', label: 'Residência', neighborhood: 'Estuário', lotId: 'estuario-a', coordinates: [-52.1046,-32.0404], description: 'Edifício residencial demonstrativo de pequeno porte.' },
-      { id: 'shop-docas', name: 'Mercado das Docas', type: 'shop', label: 'Comércio', neighborhood: 'Vila das Docas', lotId: 'docas-b', coordinates: [-52.1006,-32.0369], description: 'Comércio fictício de bairro.' },
-      { id: 'apartment-marinheiros', name: 'Residencial Brisa', type: 'apartment', label: 'Residencial', neighborhood: 'Jardim dos Marinheiros', lotId: 'marinheiros-a', coordinates: [-52.0966,-32.0404], description: 'Edifício residencial demonstrativo.' },
-      { id: 'shop-farol', name: 'Galeria Farol', type: 'shop', label: 'Comércio', neighborhood: 'Alto do Farol', lotId: 'farol-b', coordinates: [-52.0926,-32.0369], description: 'Pequena galeria comercial fictícia.' },
-      { id: 'house-horizonte', name: 'Casa Horizonte', type: 'house', label: 'Residência', neighborhood: 'Parque Horizonte', lotId: 'horizonte-a', coordinates: [-52.1046,-32.0342], description: 'Residência fictícia em área de perfil verde.' },
-      { id: 'community-estacao', name: 'Centro Comunitário', type: 'shop', label: 'Comunitário', neighborhood: 'Vila da Estação', lotId: 'estacao-b', coordinates: [-52.1006,-32.0303], description: 'Equipamento comunitário fictício.' },
-      { id: 'apartment-aguas', name: 'Edifício das Águas', type: 'apartment', label: 'Residencial', neighborhood: 'Jardins das Águas', lotId: 'aguas-a', coordinates: [-52.0966,-32.0342], description: 'Edifício residencial demonstrativo.' },
-      { id: 'shop-porto', name: 'Mercado Novo Porto', type: 'shop', label: 'Comércio', neighborhood: 'Novo Porto', lotId: 'porto-b', coordinates: [-52.0926,-32.0303], description: 'Comércio fictício de pequeno porte.' },
+      { id: 'house-estuario', name: 'Casa do Estuário', type: 'house', label: 'Residência', neighborhood: 'Estuário', lotId: 'estuario-a', coordinates: [-52.1046,-32.0404], description: 'Edifício residencial demonstrativo de pequeno porte.', level: 1 },
+      { id: 'shop-docas', name: 'Mercado das Docas', type: 'shop', label: 'Comércio', neighborhood: 'Vila das Docas', lotId: 'docas-b', coordinates: [-52.1006,-32.0369], description: 'Comércio fictício de bairro.', level: 1 },
+      { id: 'apartment-marinheiros', name: 'Residencial Brisa', type: 'apartment', label: 'Residencial', neighborhood: 'Jardim dos Marinheiros', lotId: 'marinheiros-a', coordinates: [-52.0966,-32.0404], description: 'Edifício residencial demonstrativo.', level: 1 },
+      { id: 'shop-farol', name: 'Galeria Farol', type: 'shop', label: 'Comércio', neighborhood: 'Alto do Farol', lotId: 'farol-b', coordinates: [-52.0926,-32.0369], description: 'Pequena galeria comercial fictícia.', level: 1 },
+      { id: 'house-horizonte', name: 'Casa Horizonte', type: 'house', label: 'Residência', neighborhood: 'Parque Horizonte', lotId: 'horizonte-a', coordinates: [-52.1046,-32.0342], description: 'Residência fictícia em área de perfil verde.', level: 1 },
+      { id: 'community-estacao', name: 'Centro Comunitário', type: 'shop', label: 'Comunitário', neighborhood: 'Vila da Estação', lotId: 'estacao-b', coordinates: [-52.1006,-32.0303], description: 'Equipamento comunitário fictício.', level: 1 },
+      { id: 'apartment-aguas', name: 'Edifício das Águas', type: 'apartment', label: 'Residencial', neighborhood: 'Jardins das Águas', lotId: 'aguas-a', coordinates: [-52.0966,-32.0342], description: 'Edifício residencial demonstrativo.', level: 1 },
+      { id: 'shop-porto', name: 'Mercado Novo Porto', type: 'shop', label: 'Comércio', neighborhood: 'Novo Porto', lotId: 'porto-b', coordinates: [-52.0926,-32.0303], description: 'Comércio fictício de pequeno porte.', level: 1 },
     ],
     events: [{
       id: 'welcome-01',
@@ -42,7 +43,7 @@ type CampaignStore = {
   hydrate: () => Promise<void>;
   advanceDay: () => Promise<void>;
   createOrganization: (name: string, acronym: string, primaryColor: string, secondaryColor: string) => Promise<void>;
-  buildOnLot: (lotId: string, neighborhood: string, type: CityBuilding['type'], coordinates: [number, number]) => Promise<boolean>;
+  buildOnLot: (lotId: string, neighborhood: string, type: CityBuilding['type'], coordinates: [number, number]) => Promise<{ ok: boolean; reason?: string }>;
 };
 
 export const useCampaignStore = create<CampaignStore>((set, get) => ({
@@ -51,7 +52,7 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
   hydrate: async () => {
     const stored = await loadCampaign(CAMPAIGN_ID);
     if (stored) {
-      const migrated = { ...stored, buildings: stored.buildings ?? createInitialCampaign().buildings };
+      const migrated = { ...stored, buildings: (stored.buildings ?? createInitialCampaign().buildings).map(building => ({ ...building, level: building.level ?? 1 })) };
       set({ campaign: migrated, hydrated: true });
       if (!stored.buildings) await saveCampaign(migrated);
     }
@@ -68,19 +69,21 @@ export const useCampaignStore = create<CampaignStore>((set, get) => ({
   },
   buildOnLot: async (lotId, neighborhood, type, coordinates) => {
     const current = get().campaign;
-    if (current.buildings.some(building => building.lotId === lotId)) return false;
+    if (current.buildings.some(building => building.lotId === lotId)) return { ok: false, reason: 'Este terreno já está ocupado.' };
+    const cost = BUILDING_CATALOG[type].cost;
+    if (current.cash < cost) return { ok: false, reason: 'Dinheiro insuficiente para esta construção.' };
     const names = { house: 'Casa', apartment: 'Residencial', shop: 'Comércio' };
     const labels = { house: 'Residência', apartment: 'Residencial', shop: 'Comércio' };
     const building: CityBuilding = {
       id: 'building-' + lotId + '-' + Date.now(),
       name: names[type] + ' de ' + neighborhood,
       type, label: labels[type], neighborhood, lotId, coordinates,
-      description: 'Construção criada pelo jogador. Nesta etapa não há custos nem efeitos econômicos.',
+      description: 'Construção criada pelo jogador.', level: 1,
     };
-    const next = { ...current, buildings: [...current.buildings, building], updatedAt: Date.now(), events: [{ id: building.id, day: current.day, title: building.name + ' construído', description: 'Uma nova construção foi registrada em ' + neighborhood + '.', category: 'city' as const }, ...current.events] };
+    const next = { ...current, cash: current.cash - cost, buildings: [...current.buildings, building], updatedAt: Date.now(), events: [{ id: building.id, day: current.day, title: building.name + ' construído', description: building.name + ' foi construído por ' + cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' em ' + neighborhood + '.', category: 'city' as const }, ...current.events] };
     set({ campaign: next });
     await saveCampaign(next);
-    return true;
+    return { ok: true };
   },
   createOrganization: async (name, acronym, primaryColor, secondaryColor) => {
     const current = get().campaign;
